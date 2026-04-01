@@ -1,0 +1,4911 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "version": "3.1",
+    "title": "PeopleHR API",
+    "contact": {
+      "name": "PeopleWeb API Support",
+      "url": "https://www.peoplehr.com/",
+      "email": "customerservices@peoplehr.com"
+    },
+    "license": {
+      "name": "PeopleWeb",
+      "url": "https://www.peoplehr.com/terms.html"
+    },
+    "termsOfService": "https://www.peoplehr.com/terms.html/",
+    "description": "# Introduction\nWe think it's good to share. So we've created an open API to help you easily integrate People with other systems and applications, for seamless cross-platform data sharing.\n\nThe People API accepts and returns JSON data in the request body, with status indicating the outcome of the operation (success/failure).\n\n# Authentication\nThe People API uses API keys for each call. To receive an API key, ask your system administrator to generate one from within Settings. For authentication, all API calls need the API key to be passed along with the JSON data sent as part of the http request. Never share your API keys.\n\n# Rate Limit\nThe API rate limit is set to 30 calls a minute from a specific IP address.\n\n# Developer Workbench\nYou can access the developer workbench here: https://api.peoplehr.net/pages/functional\n\n# Sandbox\nEmail customerservices@peoplehr.com to set up a sandbox account.\n\n# Examples\n- HTML Examples: https://help.peoplehr.com/en/articles/981415-api-html-examples\n- Postman: http://intercom.help/peoplea-apps/api-and-integration/api-using-postman"
+  },
+  "servers": [
+    {
+      "url": "https://api.peoplehr.net/v3.1",
+      "description": "Live Server"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "ApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "APIKey",
+        "description": "API Key for authentication. Pass your API key in the request body as 'APIKey' field."
+      }
+    },
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "IsError": {
+            "type": "boolean",
+            "description": "false = success, true = error"
+          },
+          "Status": {
+            "type": "integer",
+            "description": "Error code. 0 = success, 1 = API key missing, 2 = invalid API key, 3 = action missing, 4 = invalid action, 5 = validation error, 6 = server error, 7 = no JSON data, 8 = no form data, 9 = invalid JSON, 10 = no record found"
+          },
+          "Message": {
+            "type": "string",
+            "description": "Human-readable message corresponding to the status code"
+          },
+          "Result": {
+            "description": "Result data or null"
+          }
+        }
+      },
+      "BaseRequest": {
+        "type": "object",
+        "required": [
+          "APIKey",
+          "Action"
+        ],
+        "properties": {
+          "APIKey": {
+            "type": "string",
+            "description": "Your PeopleHR API key",
+            "example": "7acf796a-d1fc-41b1-bc3f-3f7a91b291f1"
+          },
+          "Action": {
+            "type": "string",
+            "description": "The action to perform (matches the endpoint name)"
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "ApiKey": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Employee",
+      "description": "Employee details management. Status values: ACTIVE=1, LEAVER_MARKED=2, LEFT=3, DELETED=4"
+    },
+    {
+      "name": "Employee Salary",
+      "description": "Employee salary records"
+    },
+    {
+      "name": "Employee Holiday",
+      "description": "Employee holiday/leave management"
+    },
+    {
+      "name": "Employee Absence",
+      "description": "Employee absence records"
+    },
+    {
+      "name": "Employee Document",
+      "description": "Employee document management"
+    },
+    {
+      "name": "Employee Timesheet",
+      "description": "Employee timesheet records"
+    },
+    {
+      "name": "Employee Project Timesheet",
+      "description": "Project-based timesheets, projects, tasks and task details"
+    },
+    {
+      "name": "Employee Appraisal",
+      "description": "Employee appraisal records"
+    },
+    {
+      "name": "Employee Benefit",
+      "description": "Employee benefit records"
+    },
+    {
+      "name": "Employee CPD",
+      "description": "Continuing Professional Development records"
+    },
+    {
+      "name": "Employee Driving",
+      "description": "Employee driving licence records"
+    },
+    {
+      "name": "Employee Qualification",
+      "description": "Employee qualification records"
+    },
+    {
+      "name": "Employee Training",
+      "description": "Employee training records"
+    },
+    {
+      "name": "Employee Vehicle",
+      "description": "Employee vehicle records"
+    },
+    {
+      "name": "Employee Custom Screen",
+      "description": "Custom screen data management"
+    },
+    {
+      "name": "Holiday Entitlement",
+      "description": "Holiday entitlement management"
+    },
+    {
+      "name": "History",
+      "description": "Employee field change history"
+    },
+    {
+      "name": "Query",
+      "description": "Query builder results"
+    },
+    {
+      "name": "Email Transaction",
+      "description": "Email inbox transactions"
+    },
+    {
+      "name": "Right To Work",
+      "description": "Right to work documentation"
+    },
+    {
+      "name": "Background Check",
+      "description": "Background check records"
+    },
+    {
+      "name": "Other Event",
+      "description": "Other leave/event management"
+    },
+    {
+      "name": "Vacancy",
+      "description": "Vacancy/job posting management"
+    },
+    {
+      "name": "Applicant",
+      "description": "Applicant/candidate management"
+    },
+    {
+      "name": "WorkPattern",
+      "description": "Work pattern details"
+    },
+    {
+      "name": "Employeee Late",
+      "description": "Employee late arrival records"
+    },
+    {
+      "name": "Maternity Paternity",
+      "description": "Maternity/paternity leave management"
+    }
+  ],
+  "paths": {
+    "/Employee/CheckAuthentication": {
+      "post": {
+        "tags": [
+          "Employee"
+        ],
+        "summary": "Check Authentication",
+        "description": "Checks authentication for a given user. Returns employee ID on success.",
+        "operationId": "checkAuthentication",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Check Authentication"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/Employee/UpdateEmployeeId": {
+      "post": {
+        "tags": [
+          "Employee"
+        ],
+        "summary": "Update Employee ID",
+        "description": "Updates the employee ID. Provide OldEmployeeId, NewEmployeeId and ReasonForChange.",
+        "operationId": "updateEmployeeId",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Update Employee ID"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/Employee/GetAllEmployeeDetail": {
+      "post": {
+        "tags": [
+          "Employee"
+        ],
+        "summary": "Get All Employee Detail",
+        "description": "Returns a list of all employees. Use IncludeLeavers=true to include leavers.",
+        "operationId": "getAllEmployeeDetail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get All Employee Detail"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/Employee/GetEmployeeDetailById": {
+      "post": {
+        "tags": [
+          "Employee"
+        ],
+        "summary": "Get Employee Detail By ID",
+        "description": "Returns full employee details for a specific employee ID.",
+        "operationId": "getEmployeeDetailById",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Employee Detail By ID"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/Employee/CreateNewEmployee": {
+      "post": {
+        "tags": [
+          "Employee"
+        ],
+        "summary": "Create New Employee",
+        "description": "Creates a new employee record.",
+        "operationId": "createNewEmployee",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Create New Employee"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/Employee/UpdateEmployeeDetail": {
+      "post": {
+        "tags": [
+          "Employee"
+        ],
+        "summary": "Update Employee Detail",
+        "description": "Updates an existing employee record.",
+        "operationId": "updateEmployeeDetail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Update Employee Detail"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/Employee/MarkAsLeaverById": {
+      "post": {
+        "tags": [
+          "Employee"
+        ],
+        "summary": "Mark As Leaver By ID",
+        "description": "Marks an employee as a leaver.",
+        "operationId": "markAsLeaverById",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Mark As Leaver By ID"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/Employee/AddEmployeeImage": {
+      "post": {
+        "tags": [
+          "Employee"
+        ],
+        "summary": "Add Employee Image",
+        "description": "Adds or replaces an employee profile image. Send base64-encoded image data.",
+        "operationId": "addEmployeeImage",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Add Employee Image"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeSalary/GetSalaryDetail": {
+      "post": {
+        "tags": [
+          "Employee Salary"
+        ],
+        "summary": "Get Salary Detail",
+        "description": "Returns salary history for an employee.",
+        "operationId": "getSalaryDetail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Salary Detail"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeSalary/CreateNewSalary": {
+      "post": {
+        "tags": [
+          "Employee Salary"
+        ],
+        "summary": "Create New Salary",
+        "description": "Creates a new salary record for an employee.",
+        "operationId": "createNewSalary",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Create New Salary"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeSalary/DeleteSalary": {
+      "post": {
+        "tags": [
+          "Employee Salary"
+        ],
+        "summary": "Delete Salary",
+        "description": "Deletes a salary record by effective date.",
+        "operationId": "deleteSalary",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Delete Salary"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeHoliday/AddNewHoliday": {
+      "post": {
+        "tags": [
+          "Employee Holiday"
+        ],
+        "summary": "Add New Holiday",
+        "description": "Adds a new holiday booking for an employee.",
+        "operationId": "addNewHoliday",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Add New Holiday"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeHoliday/UpdateHoliday": {
+      "post": {
+        "tags": [
+          "Employee Holiday"
+        ],
+        "summary": "Update Holiday",
+        "description": "Updates an existing holiday booking.",
+        "operationId": "updateHoliday",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Update Holiday"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeHoliday/GetHolidayDetail": {
+      "post": {
+        "tags": [
+          "Employee Holiday"
+        ],
+        "summary": "Get Holiday Detail",
+        "description": "Returns holiday records for an employee within an optional date range.",
+        "operationId": "getHolidayDetail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Holiday Detail"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeHoliday/DeleteHoliday": {
+      "post": {
+        "tags": [
+          "Employee Holiday"
+        ],
+        "summary": "Delete Holiday",
+        "description": "Deletes a holiday booking.",
+        "operationId": "deleteHoliday",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Delete Holiday"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeAbsence/GetAbsenceDetail": {
+      "post": {
+        "tags": [
+          "Employee Absence"
+        ],
+        "summary": "Get Absence Detail",
+        "description": "Returns absence records for an employee.",
+        "operationId": "getAbsenceDetail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Absence Detail"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeAbsence/AddAbsence": {
+      "post": {
+        "tags": [
+          "Employee Absence"
+        ],
+        "summary": "Add Absence",
+        "description": "Adds a new absence record for an employee.",
+        "operationId": "addAbsence",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Add Absence"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeAbsence/UpdateAbsence": {
+      "post": {
+        "tags": [
+          "Employee Absence"
+        ],
+        "summary": "Update Absence",
+        "description": "Updates an existing absence record.",
+        "operationId": "updateAbsence",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Update Absence"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeAbsence/DeleteAbsence": {
+      "post": {
+        "tags": [
+          "Employee Absence"
+        ],
+        "summary": "Delete Absence",
+        "description": "Deletes an absence record.",
+        "operationId": "deleteAbsence",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Delete Absence"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeDocument/UploadEmployeeDocument": {
+      "post": {
+        "tags": [
+          "Employee Document"
+        ],
+        "summary": "Upload Employee Document",
+        "description": "Uploads a document to an employee's profile. Send file as base64.",
+        "operationId": "uploadEmployeeDocument",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Upload Employee Document"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeDocument/GetAllDocument": {
+      "post": {
+        "tags": [
+          "Employee Document"
+        ],
+        "summary": "Get All Documents",
+        "description": "Returns all documents for an employee.",
+        "operationId": "getAllDocument",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get All Documents"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeDocument/GetDocumentById": {
+      "post": {
+        "tags": [
+          "Employee Document"
+        ],
+        "summary": "Get Document By ID",
+        "description": "Returns a specific document by its ID.",
+        "operationId": "getDocumentById",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Document By ID"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeTimesheet/GetTimesheetDetail": {
+      "post": {
+        "tags": [
+          "Employee Timesheet"
+        ],
+        "summary": "Get Timesheet Detail",
+        "description": "Returns timesheet records for an employee.",
+        "operationId": "getTimesheetDetail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Timesheet Detail"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeTimesheet/CreateNewTimesheet": {
+      "post": {
+        "tags": [
+          "Employee Timesheet"
+        ],
+        "summary": "Create New Timesheet",
+        "description": "Creates a new timesheet entry for an employee.",
+        "operationId": "createNewTimesheet",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Create New Timesheet"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeTimesheet/UpdateTimesheet": {
+      "post": {
+        "tags": [
+          "Employee Timesheet"
+        ],
+        "summary": "Update Timesheet",
+        "description": "Updates an existing timesheet entry.",
+        "operationId": "updateTimesheet",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Update Timesheet"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeTimesheet/DeleteTimesheet": {
+      "post": {
+        "tags": [
+          "Employee Timesheet"
+        ],
+        "summary": "Delete Timesheet",
+        "description": "Deletes a timesheet entry.",
+        "operationId": "deleteTimesheet",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Delete Timesheet"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeProjectTimesheet/GetProjectTimesheetDetail": {
+      "post": {
+        "tags": [
+          "Employee Project Timesheet"
+        ],
+        "summary": "Get Project Timesheet Detail",
+        "description": "Returns project timesheet records for an employee.",
+        "operationId": "getProjectTimesheetDetail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Project Timesheet Detail"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeProjectTimesheet/GetProjectTimesheetByTransactionId": {
+      "post": {
+        "tags": [
+          "Employee Project Timesheet"
+        ],
+        "summary": "Get Project Timesheet By Transaction ID",
+        "description": "Returns a project timesheet by its transaction ID.",
+        "operationId": "getProjectTimesheetByTransactionId",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Project Timesheet By Transaction ID"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeProjectTimesheet/CreateProjectTimesheet": {
+      "post": {
+        "tags": [
+          "Employee Project Timesheet"
+        ],
+        "summary": "Create Project Timesheet",
+        "description": "Creates a new project timesheet entry.",
+        "operationId": "createProjectTimesheet",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Create Project Timesheet"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeProjectTimesheet/UpdateProjectTimesheet": {
+      "post": {
+        "tags": [
+          "Employee Project Timesheet"
+        ],
+        "summary": "Update Project Timesheet",
+        "description": "Updates an existing project timesheet entry.",
+        "operationId": "updateProjectTimesheet",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Update Project Timesheet"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeProjectTimesheet/DeleteProjectTimesheet": {
+      "post": {
+        "tags": [
+          "Employee Project Timesheet"
+        ],
+        "summary": "Delete Project Timesheet",
+        "description": "Deletes a project timesheet entry.",
+        "operationId": "deleteProjectTimesheet",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Delete Project Timesheet"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeProjectTimesheet/GetAllTimesheetProject": {
+      "post": {
+        "tags": [
+          "Employee Project Timesheet"
+        ],
+        "summary": "Get All Timesheet Projects",
+        "description": "Returns all projects available for timesheet.",
+        "operationId": "getAllTimesheetProject",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get All Timesheet Projects"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeProjectTimesheet/AddNewProject": {
+      "post": {
+        "tags": [
+          "Employee Project Timesheet"
+        ],
+        "summary": "Add New Project",
+        "description": "Adds a new project.",
+        "operationId": "addNewProject",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Add New Project"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeProjectTimesheet/EditProject": {
+      "post": {
+        "tags": [
+          "Employee Project Timesheet"
+        ],
+        "summary": "Edit Project",
+        "description": "Edits an existing project.",
+        "operationId": "editProject",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Edit Project"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeProjectTimesheet/GetAllProjectTask": {
+      "post": {
+        "tags": [
+          "Employee Project Timesheet"
+        ],
+        "summary": "Get All Project Tasks",
+        "description": "Returns all tasks for a project.",
+        "operationId": "getAllProjectTask",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get All Project Tasks"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeProjectTimesheet/AddNewProjectTask": {
+      "post": {
+        "tags": [
+          "Employee Project Timesheet"
+        ],
+        "summary": "Add New Project Task",
+        "description": "Adds a new task to a project.",
+        "operationId": "addNewProjectTask",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Add New Project Task"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeProjectTimesheet/EditProjectTask": {
+      "post": {
+        "tags": [
+          "Employee Project Timesheet"
+        ],
+        "summary": "Edit Project Task",
+        "description": "Edits an existing project task.",
+        "operationId": "editProjectTask",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Edit Project Task"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeProjectTimesheet/GetAllProjectTaskDetail": {
+      "post": {
+        "tags": [
+          "Employee Project Timesheet"
+        ],
+        "summary": "Get All Project Task Details",
+        "description": "Returns all task detail items for a project task.",
+        "operationId": "getAllProjectTaskDetail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get All Project Task Details"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeProjectTimesheet/AddNewProjectTaskDetail": {
+      "post": {
+        "tags": [
+          "Employee Project Timesheet"
+        ],
+        "summary": "Add New Project Task Detail",
+        "description": "Adds a new task detail item.",
+        "operationId": "addNewProjectTaskDetail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Add New Project Task Detail"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeProjectTimesheet/EditProjectTaskDetail": {
+      "post": {
+        "tags": [
+          "Employee Project Timesheet"
+        ],
+        "summary": "Edit Project Task Detail",
+        "description": "Edits an existing project task detail item.",
+        "operationId": "editProjectTaskDetail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Edit Project Task Detail"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeAppraisal/GetByEmployeeId": {
+      "post": {
+        "tags": [
+          "Employee Appraisal"
+        ],
+        "summary": "Get Appraisals By Employee ID",
+        "description": "Returns all appraisal records for an employee.",
+        "operationId": "getAppraisalByEmployeeId",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Appraisals By Employee ID"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeAppraisal/GetByAppraisalId": {
+      "post": {
+        "tags": [
+          "Employee Appraisal"
+        ],
+        "summary": "Get Appraisal By ID",
+        "description": "Returns a specific appraisal record.",
+        "operationId": "getAppraisalById",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Appraisal By ID"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeAppraisal/AddNewAppraisal": {
+      "post": {
+        "tags": [
+          "Employee Appraisal"
+        ],
+        "summary": "Add New Appraisal",
+        "description": "Adds a new appraisal record.",
+        "operationId": "addNewAppraisal",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Add New Appraisal"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeAppraisal/UpdateAppraisal": {
+      "post": {
+        "tags": [
+          "Employee Appraisal"
+        ],
+        "summary": "Update Appraisal",
+        "description": "Updates an existing appraisal record.",
+        "operationId": "updateAppraisal",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Update Appraisal"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeAppraisal/DeleteAppraisal": {
+      "post": {
+        "tags": [
+          "Employee Appraisal"
+        ],
+        "summary": "Delete Appraisal",
+        "description": "Deletes an appraisal record.",
+        "operationId": "deleteAppraisal",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Delete Appraisal"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeBenefit/GetBenefitByEmployeeId": {
+      "post": {
+        "tags": [
+          "Employee Benefit"
+        ],
+        "summary": "Get Benefits By Employee ID",
+        "description": "Returns all benefit records for an employee.",
+        "operationId": "getBenefitByEmployeeId",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Benefits By Employee ID"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeBenefit/GetBenefitByBenefitId": {
+      "post": {
+        "tags": [
+          "Employee Benefit"
+        ],
+        "summary": "Get Benefit By ID",
+        "description": "Returns a specific benefit record.",
+        "operationId": "getBenefitById",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Benefit By ID"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeBenefit/AddNewBenefit": {
+      "post": {
+        "tags": [
+          "Employee Benefit"
+        ],
+        "summary": "Add New Benefit",
+        "description": "Adds a new benefit record.",
+        "operationId": "addNewBenefit",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Add New Benefit"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeBenefit/UpdateBenefit": {
+      "post": {
+        "tags": [
+          "Employee Benefit"
+        ],
+        "summary": "Update Benefit",
+        "description": "Updates an existing benefit record.",
+        "operationId": "updateBenefit",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Update Benefit"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeBenefit/DeleteBenefit": {
+      "post": {
+        "tags": [
+          "Employee Benefit"
+        ],
+        "summary": "Delete Benefit",
+        "description": "Deletes a benefit record.",
+        "operationId": "deleteBenefit",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Delete Benefit"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeCPD/GetCPDByEmployeeId": {
+      "post": {
+        "tags": [
+          "Employee CPD"
+        ],
+        "summary": "Get CPD By Employee ID",
+        "description": "Returns all CPD records for an employee.",
+        "operationId": "getCPDByEmployeeId",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get CPD By Employee ID"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeCPD/GetByCPDId": {
+      "post": {
+        "tags": [
+          "Employee CPD"
+        ],
+        "summary": "Get CPD By ID",
+        "description": "Returns a specific CPD record.",
+        "operationId": "getCPDById",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get CPD By ID"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeCPD/AddNewCPD": {
+      "post": {
+        "tags": [
+          "Employee CPD"
+        ],
+        "summary": "Add New CPD",
+        "description": "Adds a new CPD record.",
+        "operationId": "addNewCPD",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Add New CPD"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeCPD/UpdateCPD": {
+      "post": {
+        "tags": [
+          "Employee CPD"
+        ],
+        "summary": "Update CPD",
+        "description": "Updates an existing CPD record.",
+        "operationId": "updateCPD",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Update CPD"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeCPD/DeleteCPD": {
+      "post": {
+        "tags": [
+          "Employee CPD"
+        ],
+        "summary": "Delete CPD",
+        "description": "Deletes a CPD record.",
+        "operationId": "deleteCPD",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Delete CPD"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeDriving/GetDrivingLicenseByEmployeeId": {
+      "post": {
+        "tags": [
+          "Employee Driving"
+        ],
+        "summary": "Get Driving Licence By Employee ID",
+        "description": "Returns all driving licence records for an employee.",
+        "operationId": "getDrivingLicenceByEmployeeId",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Driving Licence By Employee ID"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeDriving/GetDrivingLicenseByDrivingId": {
+      "post": {
+        "tags": [
+          "Employee Driving"
+        ],
+        "summary": "Get Driving Licence By Driving ID",
+        "description": "Returns a specific driving licence record.",
+        "operationId": "getDrivingLicenceById",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Driving Licence By Driving ID"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeDriving/AddNewDrivingLicense": {
+      "post": {
+        "tags": [
+          "Employee Driving"
+        ],
+        "summary": "Add New Driving Licence",
+        "description": "Adds a new driving licence record.",
+        "operationId": "addNewDrivingLicence",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Add New Driving Licence"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeDriving/UpdateDrivingLicense": {
+      "post": {
+        "tags": [
+          "Employee Driving"
+        ],
+        "summary": "Update Driving Licence",
+        "description": "Updates an existing driving licence record.",
+        "operationId": "updateDrivingLicence",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Update Driving Licence"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeDriving/DeleteDrivingLicense": {
+      "post": {
+        "tags": [
+          "Employee Driving"
+        ],
+        "summary": "Delete Driving Licence",
+        "description": "Deletes a driving licence record.",
+        "operationId": "deleteDrivingLicence",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Delete Driving Licence"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeQualification/GetQualificationByEmployeeId": {
+      "post": {
+        "tags": [
+          "Employee Qualification"
+        ],
+        "summary": "Get Qualifications By Employee ID",
+        "description": "Returns all qualification records for an employee.",
+        "operationId": "getQualificationByEmployeeId",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Qualifications By Employee ID"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeQualification/GetQualificationByQualificationId": {
+      "post": {
+        "tags": [
+          "Employee Qualification"
+        ],
+        "summary": "Get Qualification By ID",
+        "description": "Returns a specific qualification record.",
+        "operationId": "getQualificationById",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Qualification By ID"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeQualification/AddNewQualification": {
+      "post": {
+        "tags": [
+          "Employee Qualification"
+        ],
+        "summary": "Add New Qualification",
+        "description": "Adds a new qualification record.",
+        "operationId": "addNewQualification",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Add New Qualification"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeQualification/UpdateQualification": {
+      "post": {
+        "tags": [
+          "Employee Qualification"
+        ],
+        "summary": "Update Qualification",
+        "description": "Updates an existing qualification record.",
+        "operationId": "updateQualification",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Update Qualification"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeQualification/DeleteQualification": {
+      "post": {
+        "tags": [
+          "Employee Qualification"
+        ],
+        "summary": "Delete Qualification",
+        "description": "Deletes a qualification record.",
+        "operationId": "deleteQualification",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Delete Qualification"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeTraining/GetTrainingDetail": {
+      "post": {
+        "tags": [
+          "Employee Training"
+        ],
+        "summary": "Get Training Detail",
+        "description": "Returns all training records for an employee.",
+        "operationId": "getTrainingDetail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Training Detail"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeTraining/AddTrainingDetail": {
+      "post": {
+        "tags": [
+          "Employee Training"
+        ],
+        "summary": "Add Training Detail",
+        "description": "Adds a new training record.",
+        "operationId": "addTrainingDetail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Add Training Detail"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeTraining/UpdateTrainingDetail": {
+      "post": {
+        "tags": [
+          "Employee Training"
+        ],
+        "summary": "Update Training Detail",
+        "description": "Updates an existing training record.",
+        "operationId": "updateTrainingDetail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Update Training Detail"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeTraining/DeleteTrainingDetail": {
+      "post": {
+        "tags": [
+          "Employee Training"
+        ],
+        "summary": "Delete Training Detail",
+        "description": "Deletes a training record.",
+        "operationId": "deleteTrainingDetail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Delete Training Detail"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeVehicle/AddNewVehicleDetail": {
+      "post": {
+        "tags": [
+          "Employee Vehicle"
+        ],
+        "summary": "Add New Vehicle Detail",
+        "description": "Adds a new vehicle record for an employee.",
+        "operationId": "addNewVehicleDetail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Add New Vehicle Detail"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeVehicle/UpdateVehicleDetail": {
+      "post": {
+        "tags": [
+          "Employee Vehicle"
+        ],
+        "summary": "Update Vehicle Detail",
+        "description": "Updates an existing vehicle record.",
+        "operationId": "updateVehicleDetail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Update Vehicle Detail"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeVehicle/DeleteVehicleDetail": {
+      "post": {
+        "tags": [
+          "Employee Vehicle"
+        ],
+        "summary": "Delete Vehicle Detail",
+        "description": "Deletes a vehicle record.",
+        "operationId": "deleteVehicleDetail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Delete Vehicle Detail"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeVehicle/GetByVehicleDetailId": {
+      "post": {
+        "tags": [
+          "Employee Vehicle"
+        ],
+        "summary": "Get Vehicle By Vehicle ID",
+        "description": "Returns a specific vehicle record.",
+        "operationId": "getVehicleById",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Vehicle By Vehicle ID"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeVehicle/GetVehicleByEmployeeId": {
+      "post": {
+        "tags": [
+          "Employee Vehicle"
+        ],
+        "summary": "Get Vehicles By Employee ID",
+        "description": "Returns all vehicle records for an employee.",
+        "operationId": "getVehicleByEmployeeId",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Vehicles By Employee ID"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeCustomScreen/GetCustomScreenDetail": {
+      "post": {
+        "tags": [
+          "Employee Custom Screen"
+        ],
+        "summary": "Get Custom Screen Detail",
+        "description": "Returns all available custom screens.",
+        "operationId": "getCustomScreenDetail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Custom Screen Detail"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeCustomScreen/GetCustomScreenByEmployeeId": {
+      "post": {
+        "tags": [
+          "Employee Custom Screen"
+        ],
+        "summary": "Get Custom Screen By Employee ID",
+        "description": "Returns custom screen data for a specific employee and screen.",
+        "operationId": "getCustomScreenByEmployeeId",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Custom Screen By Employee ID"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeCustomScreen/GetByCustomScreenTransactionId": {
+      "post": {
+        "tags": [
+          "Employee Custom Screen"
+        ],
+        "summary": "Get Custom Screen By Transaction ID",
+        "description": "Returns a specific custom screen transaction.",
+        "operationId": "getCustomScreenByTransactionId",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Custom Screen By Transaction ID"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeCustomScreen/AddNewCustomScreenTransaction": {
+      "post": {
+        "tags": [
+          "Employee Custom Screen"
+        ],
+        "summary": "Add New Custom Screen Transaction",
+        "description": "Adds a new custom screen record.",
+        "operationId": "addNewCustomScreenTransaction",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Add New Custom Screen Transaction"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeCustomScreen/UpdateCustomScreenTransaction": {
+      "post": {
+        "tags": [
+          "Employee Custom Screen"
+        ],
+        "summary": "Update Custom Screen Transaction",
+        "description": "Updates an existing custom screen record.",
+        "operationId": "updateCustomScreenTransaction",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Update Custom Screen Transaction"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeCustomScreen/DeleteCustomScreenTransaction": {
+      "post": {
+        "tags": [
+          "Employee Custom Screen"
+        ],
+        "summary": "Delete Custom Screen Transaction",
+        "description": "Deletes a custom screen record.",
+        "operationId": "deleteCustomScreenTransaction",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Delete Custom Screen Transaction"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/HolidayEntitlement/GetHolidayEntitlement": {
+      "post": {
+        "tags": [
+          "Holiday Entitlement"
+        ],
+        "summary": "Get Holiday Entitlement",
+        "description": "Returns holiday entitlement for an employee for the current year.",
+        "operationId": "getHolidayEntitlement",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Holiday Entitlement"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/HolidayEntitlement/GetNextYearHolidayEntitlement": {
+      "post": {
+        "tags": [
+          "Holiday Entitlement"
+        ],
+        "summary": "Get Next Year Holiday Entitlement",
+        "description": "Returns holiday entitlement for an employee for next year.",
+        "operationId": "getNextYearHolidayEntitlement",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Next Year Holiday Entitlement"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/HolidayEntitlement/UpdateHolidayEntitlement": {
+      "post": {
+        "tags": [
+          "Holiday Entitlement"
+        ],
+        "summary": "Update Holiday Entitlement",
+        "description": "Updates the current year holiday entitlement for an employee.",
+        "operationId": "updateHolidayEntitlement",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Update Holiday Entitlement"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/HolidayEntitlement/UpdateNextYearHolidayEntitlement": {
+      "post": {
+        "tags": [
+          "Holiday Entitlement"
+        ],
+        "summary": "Update Next Year Holiday Entitlement",
+        "description": "Updates the next year holiday entitlement for an employee.",
+        "operationId": "updateNextYearHolidayEntitlement",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Update Next Year Holiday Entitlement"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/History/GetHistoryByEmployeeIdAndFieldName": {
+      "post": {
+        "tags": [
+          "History"
+        ],
+        "summary": "Get History By Employee ID And Field Name",
+        "description": "Returns the change history for a specific field on an employee record.",
+        "operationId": "getHistoryByEmployeeIdAndFieldName",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get History By Employee ID And Field Name"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/Query/GetQueryResult": {
+      "post": {
+        "tags": [
+          "Query"
+        ],
+        "summary": "Get Query Result By Query ID",
+        "description": "Deprecated. Returns query results by query ID. Use GetQueryResultByQueryName instead.",
+        "operationId": "getQueryResult",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Query Result By Query ID"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/Query/GetQueryResultByQueryName": {
+      "post": {
+        "tags": [
+          "Query"
+        ],
+        "summary": "Get Query Result By Query Name",
+        "description": "Returns query results by query name. Date fields returned in UTC YYYY/MM/DD format.",
+        "operationId": "getQueryResultByQueryName",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Query Result By Query Name"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmailTransaction/EmailInbox": {
+      "post": {
+        "tags": [
+          "Email Transaction"
+        ],
+        "summary": "Email Inbox",
+        "description": "Sends an email via the People HR email system.",
+        "operationId": "emailInbox",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Email Inbox"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/RightToWork/AddRightToWorkDetail": {
+      "post": {
+        "tags": [
+          "Right To Work"
+        ],
+        "summary": "Add Right To Work Detail",
+        "description": "Adds a new right to work record.",
+        "operationId": "addRightToWorkDetail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Add Right To Work Detail"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/RightToWork/GetRightToWorkDetail": {
+      "post": {
+        "tags": [
+          "Right To Work"
+        ],
+        "summary": "Get Right To Work Detail",
+        "description": "Returns right to work records for an employee.",
+        "operationId": "getRightToWorkDetail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Right To Work Detail"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/RightToWork/UpdateRightToWorkDetail": {
+      "post": {
+        "tags": [
+          "Right To Work"
+        ],
+        "summary": "Update Right To Work Detail",
+        "description": "Updates an existing right to work record.",
+        "operationId": "updateRightToWorkDetail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Update Right To Work Detail"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/RightToWork/DeleteRightToWorkDetail": {
+      "post": {
+        "tags": [
+          "Right To Work"
+        ],
+        "summary": "Delete Right To Work Detail",
+        "description": "Deletes a right to work record.",
+        "operationId": "deleteRightToWorkDetail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Delete Right To Work Detail"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/BackgroundCheck/GetBackgroundCheckDetailByEmployeeId": {
+      "post": {
+        "tags": [
+          "Background Check"
+        ],
+        "summary": "Get Background Check By Employee ID",
+        "description": "Returns all background check records for an employee.",
+        "operationId": "getBackgroundCheckByEmployeeId",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Background Check By Employee ID"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/BackgroundCheck/AddBackgroundCheckDetail": {
+      "post": {
+        "tags": [
+          "Background Check"
+        ],
+        "summary": "Add Background Check Detail",
+        "description": "Adds a new background check record.",
+        "operationId": "addBackgroundCheckDetail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Add Background Check Detail"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/BackgroundCheck/UpdateBackgroundCheckDetail": {
+      "post": {
+        "tags": [
+          "Background Check"
+        ],
+        "summary": "Update Background Check Detail",
+        "description": "Updates an existing background check record.",
+        "operationId": "updateBackgroundCheckDetail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Update Background Check Detail"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/BackgroundCheck/DeleteBackgroundCheckDetail": {
+      "post": {
+        "tags": [
+          "Background Check"
+        ],
+        "summary": "Delete Background Check Detail",
+        "description": "Deletes a background check record.",
+        "operationId": "deleteBackgroundCheckDetail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Delete Background Check Detail"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/OtherEvent/GetOtherEventDetail": {
+      "post": {
+        "tags": [
+          "Other Event"
+        ],
+        "summary": "Get Other Event Detail",
+        "description": "Returns other event (non-holiday leave) records for an employee.",
+        "operationId": "getOtherEventDetail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Other Event Detail"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/OtherEvent/GetOtherEventEntitlement": {
+      "post": {
+        "tags": [
+          "Other Event"
+        ],
+        "summary": "Get Other Event Entitlement",
+        "description": "Returns other event entitlement for an employee.",
+        "operationId": "getOtherEventEntitlement",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Other Event Entitlement"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/OtherEvent/AddOtherEventLeave": {
+      "post": {
+        "tags": [
+          "Other Event"
+        ],
+        "summary": "Add Other Event Leave",
+        "description": "Adds a new other event leave record.",
+        "operationId": "addOtherEventLeave",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Add Other Event Leave"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/OtherEvent/UpdateOtherEventLeave": {
+      "post": {
+        "tags": [
+          "Other Event"
+        ],
+        "summary": "Update Other Event Leave",
+        "description": "Updates an existing other event leave record.",
+        "operationId": "updateOtherEventLeave",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Update Other Event Leave"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/OtherEvent/DeleteOtherEvent": {
+      "post": {
+        "tags": [
+          "Other Event"
+        ],
+        "summary": "Delete Other Event",
+        "description": "Deletes an other event leave record.",
+        "operationId": "deleteOtherEvent",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Delete Other Event"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/OtherEvent/AddOtherEventEntitlement": {
+      "post": {
+        "tags": [
+          "Other Event"
+        ],
+        "summary": "Add/Update Other Event Entitlement",
+        "description": "Inserts or updates other event entitlement for an employee.",
+        "operationId": "addOtherEventEntitlement",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Add/Update Other Event Entitlement"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/Vacancy/CreateNewVacancy": {
+      "post": {
+        "tags": [
+          "Vacancy"
+        ],
+        "summary": "Create New Vacancy",
+        "description": "Creates a new job vacancy.",
+        "operationId": "createNewVacancy",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Create New Vacancy"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/Vacancy/GetVacancy": {
+      "post": {
+        "tags": [
+          "Vacancy"
+        ],
+        "summary": "Get Vacancy",
+        "description": "Returns details of a specific vacancy by reference.",
+        "operationId": "getVacancy",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Vacancy"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/Vacancy/GetAllVacancies": {
+      "post": {
+        "tags": [
+          "Vacancy"
+        ],
+        "summary": "Get All Vacancies",
+        "description": "Returns all vacancies.",
+        "operationId": "getAllVacancies",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get All Vacancies"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/Applicant/CreateNewApplicant": {
+      "post": {
+        "tags": [
+          "Applicant"
+        ],
+        "summary": "Create New Applicant",
+        "description": "Creates a new applicant record linked to a vacancy.",
+        "operationId": "createNewApplicant",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Create New Applicant"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/Applicant/UploadApplicantDocument": {
+      "post": {
+        "tags": [
+          "Applicant"
+        ],
+        "summary": "Upload Applicant Document",
+        "description": "Uploads a document for an applicant.",
+        "operationId": "uploadApplicantDocument",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Upload Applicant Document"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/Applicant/CheckDuplicateApplicant": {
+      "post": {
+        "tags": [
+          "Applicant"
+        ],
+        "summary": "Check Duplicate Applicant",
+        "description": "Checks whether a duplicate applicant record exists.",
+        "operationId": "checkDuplicateApplicant",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Check Duplicate Applicant"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/WorkPattern/GetWorkPatternDetail": {
+      "post": {
+        "tags": [
+          "WorkPattern"
+        ],
+        "summary": "Get Work Pattern Detail",
+        "description": "Returns work pattern details for an employee.",
+        "operationId": "getWorkPatternDetail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Work Pattern Detail"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeLate/GetLateByEmployeeId": {
+      "post": {
+        "tags": [
+          "Employeee Late"
+        ],
+        "summary": "Get Late Records By Employee ID",
+        "description": "Returns all late arrival records for an employee.",
+        "operationId": "getLateByEmployeeId",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Late Records By Employee ID"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeLate/AddNewLate": {
+      "post": {
+        "tags": [
+          "Employeee Late"
+        ],
+        "summary": "Add New Late Record",
+        "description": "Adds a new late arrival record.",
+        "operationId": "addNewLate",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Add New Late Record"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeLate/UpdateLate": {
+      "post": {
+        "tags": [
+          "Employeee Late"
+        ],
+        "summary": "Update Late Record",
+        "description": "Updates an existing late arrival record.",
+        "operationId": "updateLate",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Update Late Record"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/EmployeeLate/DeleteLate": {
+      "post": {
+        "tags": [
+          "Employeee Late"
+        ],
+        "summary": "Delete Late Record",
+        "description": "Deletes a late arrival record.",
+        "operationId": "deleteLate",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Delete Late Record"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/MaternityPaternity/GetByMaternityPaternityId": {
+      "post": {
+        "tags": [
+          "Maternity Paternity"
+        ],
+        "summary": "Get Maternity/Paternity By ID",
+        "description": "Returns a specific maternity/paternity record.",
+        "operationId": "getMaternityPaternityById",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Maternity/Paternity By ID"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/MaternityPaternity/GetMaternityPaternityByEmployeeId": {
+      "post": {
+        "tags": [
+          "Maternity Paternity"
+        ],
+        "summary": "Get Maternity/Paternity By Employee ID",
+        "description": "Returns all maternity/paternity records for an employee.",
+        "operationId": "getMaternityPaternityByEmployeeId",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Get Maternity/Paternity By Employee ID"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/MaternityPaternity/AddNewMaternityPaternity": {
+      "post": {
+        "tags": [
+          "Maternity Paternity"
+        ],
+        "summary": "Add New Maternity/Paternity",
+        "description": "Adds a new maternity/paternity record.",
+        "operationId": "addNewMaternityPaternity",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Add New Maternity/Paternity"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/MaternityPaternity/UpdateMaternityPaternity": {
+      "post": {
+        "tags": [
+          "Maternity Paternity"
+        ],
+        "summary": "Update Maternity/Paternity",
+        "description": "Updates an existing maternity/paternity record.",
+        "operationId": "updateMaternityPaternity",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Update Maternity/Paternity"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/MaternityPaternity/DeleteMaternityPaternity": {
+      "post": {
+        "tags": [
+          "Maternity Paternity"
+        ],
+        "summary": "Delete Maternity/Paternity",
+        "description": "Deletes a maternity/paternity record.",
+        "operationId": "deleteMaternityPaternity",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseRequest"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Parameters for Delete Maternity/Paternity"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request processed successfully. Check IsError and Status in response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
